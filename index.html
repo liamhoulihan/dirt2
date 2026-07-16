@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIRT.COM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="aboveGround">
+        <div id="title">
+            <p id="logo"><strong>DIRT.COM</strong></p>
+            <p id="subtext">x layers and counting</p>
+        </div>
+        <div id="notificationBox"></div>
+        <div id="contentApplicationBox">
+            <textarea id="userTyping"
+                    rows="1" 
+                    wrap="off" 
+                    placeholder="your name" 
+            ></textarea>
+            <textarea id="contentTyping" 
+                    rows="1" 
+                    wrap="off" 
+                    placeholder="your dirt" 
+            ></textarea>
+            <div id="contentSubmission">submit</div>
+        </div>
+    </div>
+    <div id="belowGround" can-mirror>
+        <div class="dirtUnit">
+            <div class="number"></div>
+            <div class="dateTime"></div>
+            <div class="dirtLayerContent"></div>
+            <div class="userName"></div>
+        </div>
+    </div>
+  
+</body>
+</html>
+
+<script type="module">
+    import { playhtml } from 'https://unpkg.com/playhtml';
+
+    playhtml.init({
+        cursors: {
+        enabled: true,
+        },
+    });
+
+    const listOfBrownHues = ["saddlebrown", "sandybrown", "chocolate", "peru", "sienna"]
+
+    // reference editable elements
+    let submissionNumber = 0;
+    const userName = document.getElementById("userTyping");
+    const content = document.getElementById("contentTyping");
+    const submitButton = document.getElementById("contentSubmission");
+
+    // add listener to button
+    submitButton.addEventListener("click", addStrata);
+
+    function addStrata() {
+        // update submission number
+        submissionNumber++;
+        // get name
+        const userNameToAdd = userName.value;
+        // get text
+        const contentToAdd = content.value;
+        // get current time data
+        const now = new Date();
+        const options = {year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'};
+        // test
+        console.log(new Intl.DateTimeFormat('en-UK', options).format(now));
+        console.log("layer#" + submissionNumber + " contains: " + contentToAdd + " by " + userNameToAdd);
+        // create new divs with classes
+        const newNumber = document.createElement("div");
+        newNumber.classList.add("number");
+        const newDateTime = document.createElement("div");
+        newDateTime.classList.add("dateTime");
+        const newUserName = document.createElement("div");
+        newUserName.classList.add("userName");
+        const newContent = document.createElement("div");
+        newContent.classList.add("dirtLayerContent");
+        // add text to each new div
+        newNumber.textContent = "#" + submissionNumber;
+        newDateTime.textContent = (new Intl.DateTimeFormat('en-UK', options).format(now));
+        newUserName.textContent = userNameToAdd;
+        newContent.textContent = contentToAdd;
+        // if no content
+        if (userName.value == "") {
+            userName.textContent = " ";
+        }
+        if (content.value == "") {
+            content.textContent = " ";
+        }
+        // create div for them all to exist in
+        const strataDiv = document.createElement("div");
+        strataDiv.classList.add("dirtUnit");
+        // colour div
+        let randomHue = listOfBrownHues[Math.floor(Math.random() * listOfBrownHues.length)];
+        strataDiv.style.backgroundColor = randomHue;
+        // apend smaller divs to parent
+        strataDiv.appendChild(newNumber);
+        strataDiv.appendChild(newDateTime);
+        strataDiv.appendChild(newUserName);
+        strataDiv.appendChild(newContent);
+        // append parent to grandparent div
+        const belowGround = document.getElementById("belowGround");
+        belowGround.prepend(strataDiv);
+
+        // reset placeholders
+        userName.value = "";
+        content.value = "";
+
+        // add global notification
+        
+    }
+
+</script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "DotGothic16", sans-serif;
+    }
+    ::selection {
+        background-color: yellow;
+        color: brown;
+    }
+    /* ABOVE GROUND */
+    #aboveGround {
+        width: 100vw;
+        height: 50vh;
+        background-color: blue;
+        /* border: red solid 2px; */
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        border-bottom: 5px solid green;
+    }
+    #logo {
+        font-size: 50px;
+        color: brown;
+    }
+    #subtext {
+        font-size: 20px;
+        color: brown;
+    }
+    #notificationBox {
+        min-height: 50px;
+    }
+    #contentApplicationBox {
+        display: flex;
+        font-size: 15px;
+        gap: 10px;
+    }
+    #userTyping {
+        color: yellow;
+        background-color: green;
+        border: brown solid 5px;
+        resize: none;
+        width: 150px;
+        padding: 5px;
+        font-size: 15px;
+    }
+    #userTyping::placeholder {
+        color: yellow;
+        opacity: 0.5;
+        font-size: 15px;
+    }
+    #contentTyping {
+        color: yellow;
+        background-color: brown;
+        border: green solid 5px;
+        resize: none;
+        width: 500px;
+        padding: 5px;
+        font-size: 15px;
+    }
+    #contentTyping::placeholder {
+        color: yellow;
+        opacity: 0.5;
+        font-size: 15px;
+    }
+    #contentSubmission {
+        background-color: green;
+        border: brown solid 5px;
+        color: yellow;
+        padding: 5px;
+    }
+
+    /* BELOW GROUND */
+    #belowGround {
+        text-align: center;
+        width: 100vw;
+        background-color: brown;
+        color: white;
+    }
+    .dirtUnit {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        color: yellow;
+    }
+    .dirtUnit > * {
+        text-align: left;
+    }
+    .number{
+        width: 50px;
+    }
+    .dateTime {
+        width: 200px;
+    }
+    .userName{
+        width: 200px;
+    }
+    .dirtLayerContent{
+        width: 800px;
+    }
+</style>
