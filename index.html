@@ -1,127 +1,566 @@
+<!-- liam houlihan, july 2026 -->
+<!-- welcome to: (com)post.com -->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DIRT.COM</title>
+    <title>compost.com</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.js"></script>
 </head>
 <body>
+    <!-- ABOVE GROUND -->
     <div id="aboveGround">
+        <div id="ceiling">
+            <div id="about">
+                <div id="aboutSymbol">?</div>
+                <div id="aboutInfo" class="hidden">
+                    <!-- about the website -->
+                    <mark>
+                    for a half billion years, worms have ruled the underworld, 
+                    diligently gnawing away at the soil, 
+                    &lt;div&gt;iding, &lt;br&gt;eaking down, re&lt;form&gt;ating, re&lt;style&gt;ing, re&lt;img&gt;ining the subterranean. 
+                    today, worms feed upon anthroposols (soil altered by humans),
+                    labouring to compost bio- and lesser-than bio-degradable materials.
+                    <br>
+                    <br>
+                    (com)post.com is a compostable message board / archive. 
+                    posts are irreversibly (com)posted by users.
+                    add compost, or dive down to explore the underworld and click and confirm to compost a post.
+                    nothing lasts forever.
+                    <br>
+                    <br>
+                    this website was made as part of the school for poetic computation's 'building benches for the web' class,
+                    by spencer chang & munus shih and uses playhtml & p5js.
+                    <br>
+                    <br>
+                    sound: ben ridgeway,
+                    original music: liam houlihan,
+                    font: dot gothic by fontworks,
+                    worm cursor: nowons, p5js
+                    <br>
+                    <br>
+                    liam houlihan, july 2026
+                    </mark>
+                </div>
+            </div>
+            <div id="sound">sound:<span id="soundStatus">off</span></div>
+            <!-- hide audio files -->
+            <audio class="hidden" id="themeTune" loop>
+                <source src="compostTheme.mp3" type="audio/mpeg">
+            </audio>
+            <audio class="hidden" id="crunch">
+                <source src="crunch.wav" type="audio/mpeg">
+            </audio>
+            <audio class="hidden" id="shift">
+                <source src="shift.wav" type="audio/mpeg">
+            </audio>
+        </div>
+        <div id="clouds">
+            <marquee loop="" direction="right">☁︎   ☁︎              ☁︎  </marquee>
+            <br>
+            <marquee loop="">☁︎       ☁︎</marquee>
+        </div>
         <div id="title">
-            <p id="logo"><strong>DIRT.COM</strong></p>
-            <p id="subtext">x layers and counting</p>
+            <p id="logo"><strong>(com)post . com</strong></p>
+            <p class="subtext"><u>a biodegradable message board</u></p>
+            <div can-mirror id="stats">
+                <p class="subtext"><span id="numPosts"></span> posts and counting</p>
+                <p class="subtext"><span id="numComposted"></span> posts composted</p>
+            </div>
         </div>
         <div id="notificationBox"></div>
-        <div id="contentApplicationBox">
-            <textarea id="userTyping"
-                    rows="1" 
-                    wrap="off" 
-                    placeholder="your name" 
+        <!-- form where event listener pulls data, name attribute lets event listener reference -->
+        <form id="compostForm">
+            <!-- compost username -->
+            <textarea
+                id="userTyping"
+                name="user"
+                rows="1"
+                wrap="off"
+                placeholder="name"
+                maxlength="25"
             ></textarea>
-            <textarea id="contentTyping" 
-                    rows="1" 
-                    wrap="off" 
-                    placeholder="your dirt" 
+            <!-- compost content -->
+            <textarea
+                id="contentTyping"
+                name="compost"
+                rows="1"
+                wrap="off"
+                placeholder="compost"
+                maxlength="80"
             ></textarea>
-            <div id="contentSubmission">submit</div>
-        </div>
+            <!-- compost type -->
+            <div  id="contentType2">
+                <p>compost type: </p>
+                <div id="contentTypeSymbolLeft" class="contentTypeSymbol">&lt;</div>
+                <div name="type" id="contentTypeOptions">
+                    <p value="gossip" class="hidden" id="gossip">gossip</p>
+                    <p value="joke" class="hidden" id="joke">joke</p>
+                    <p value="rant" class="hidden" id="rant">rant</p>
+                    <p value="muse" class="hidden" id="muse">muse</p>
+                    <p value="lament" class="hidden" id="lament">lament</p>
+                    <p value="other" class="hidden" id="other">other</p>
+                </div>
+                <div id="contentTypeSymbolRight" class="contentTypeSymbol">&gt;</div>
+            </div>
+            <!-- submit button -->
+            <button type="submit" id="contentSubmission">
+                add compost
+            </button>
+        </form>
     </div>
-    <div id="belowGround" can-mirror>
-        <div class="dirtUnit">
-            <div class="number"></div>
-            <div class="dateTime"></div>
-            <div class="dirtLayerContent"></div>
-            <div class="userName"></div>
-        </div>
+    <!-- BELOW GROUND -->
+    <!-- can-play required on mount element which playhtml.register() binds to -->
+    <div id="compost" can-play></div>
+    <!-- drawn via p5 canvas, not DOM -->
+    <div id="worms" can-play style="display:none"></div>
+    <div id="belowBelowGround">
+        <p></p>
+        ah, to be a wiggly worm :')
     </div>
-  
+    
 </body>
 </html>
 
 <script type="module">
-    import { playhtml } from 'https://unpkg.com/playhtml';
 
+    // ---- CEILING FEATURES ----
+    // about
+    const aboutSymbol = document.getElementById("aboutSymbol");
+    const aboutInfo = document.getElementById("aboutInfo")
+    aboutSymbol.addEventListener("click", expandAbout);
+    // FUNCTION: toggles about visibility
+    function expandAbout() {
+        aboutInfo.classList.toggle("hidden");
+    }
+    // sound
+    const sound = document.getElementById("sound");
+    const soundStatus = document.getElementById("soundStatus");
+    const audio = document.getElementById("themeTune");
+    const crunch = document.getElementById("crunch");
+    const shift = document.getElementById("shift");
+    sound.addEventListener("click", toggleSoundStatus);
+    // FUNCTION: toggles sound status
+    function toggleSoundStatus() {
+        if (soundStatus.textContent == "off") {
+            soundStatus.textContent = "on";
+            audio.currentTime = 0;
+            audio.play(); 
+        } else {
+            soundStatus.textContent = "off";
+            audio.pause(); 
+        }
+    }
+
+    // ---- INPUT FORM FEATURES ----
+    // cycling through compost types
+    const typeLeft = document.getElementById("contentTypeSymbolLeft");
+    const typeRight = document.getElementById("contentTypeSymbolRight");
+    const typeChoice = ["gossip", "joke", "rant", "muse", "lament", "other"];
+    const options = [
+        document.getElementById("gossip"),
+        document.getElementById("joke"),
+        document.getElementById("rant"),
+        document.getElementById("muse"),
+        document.getElementById("lament"),
+        document.getElementById("other")
+    ];
+    let currentTypeChoiceNumber = 0;
+    let currentTypeChoice = "";
+    // hide each option initially 
+    options.forEach(hide);
+    // FUNCTION: hides all options
+    function hide(option) {
+        option.classList.add("hidden");
+    }
+    // but un-hide first in list
+    options[0].classList.remove("hidden");
+    // make current choice first
+    currentTypeChoice = typeChoice[0];
+    // add event listeners to buttons
+    typeLeft.addEventListener("click", function () {
+        cycleType("left");
+    });
+    typeRight.addEventListener("click", function () {
+        cycleType("right");
+    });
+    // FUNCTION: cycles left or right 
+    function cycleType(direction) {
+        // wraps around array
+        if (direction == "left") {
+            currentTypeChoiceNumber--;
+            if (currentTypeChoiceNumber < 0) {
+                currentTypeChoiceNumber = typeChoice.length - 1;
+            }
+        } else if (direction == "right") {
+            currentTypeChoiceNumber++;
+            if (currentTypeChoiceNumber > typeChoice.length - 1) {
+                currentTypeChoiceNumber = 0;
+            }
+        }
+        // update current choice
+        currentTypeChoice = typeChoice[currentTypeChoiceNumber];
+        // hide all options besides current
+        options.forEach(hide);
+        options[currentTypeChoiceNumber].classList.remove("hidden");
+    }
+
+    // ---- PLAYHTML ----
+    // note, must include html and repeat for view template and strings
+    import { playhtml, html, repeat, styleMap } from 'https://unpkg.com/playhtml';
+
+    // INITIALISE ARRAYS
+    // background colors associated with compost type
+    const TYPE_COLOR = {
+        gossip: "saddlebrown",
+        joke: "darkgoldenrod",
+        rant: "sienna",
+        muse: "chocolate",
+        lament: "olive",
+        other: "brown",
+    };
+    // verbs associated with compost types
+    const TYPE_VERB = {
+        gossip: "gossiped:",
+        joke: "joked:",
+        rant: "ranted:",
+        muse: "mused:",
+        lament: "lamented:",
+        other: "said:",
+    }
+    // get time format
+    function formatDate(timestamp) {
+        const d = new Date(timestamp);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        // return formatted string
+        return `${yyyy}/${mm}/${dd}`;
+    }
+    // composted characters
+    const COMPOST_CHARACTERS = [".", "'", "%", " ", "  ", "*"];
+
+    // FUNCTION: generate lotsOfDots
+    function randomLotsOfDots(length) {
+        let poop = "";
+        // for stipulated length, add chacacters and spaces
+        for (let i = 0; i < length; i++) {
+            poop += COMPOST_CHARACTERS[Math.floor(Math.random() * COMPOST_CHARACTERS.length)];
+            poop += "  ";
+        }
+        // return string
+        return poop;
+    }
+
+    // FUNCTION: composting layer
+    function removeLayer(id) {
+        // sound effect
+        if (soundStatus.textContent == "on") {
+            crunch.play();
+        }
+        compost.setData((d) => {
+            // same situation as nextPostId — this room's data may have been
+            // synced before `composted` existed, or during the stretch when
+            // it briefly lived on a separate "stats" element instead
+            if (typeof d.composted !== "number") {
+                d.composted = 0;
+            }
+            const layer = d.layers.find((l) => l.id === id);
+            if (layer && !layer.composted) {
+                layer.text = randomLotsOfDots(200);
+                layer.composted = true;
+                d.composted += 1;
+            }
+        });
+    }
+ 
+    // initialise playhtml
     playhtml.init({
-        cursors: {
-        enabled: true,
+        // developmentMode: true,
+    });
+ 
+    const compost = playhtml.register("compost", {
+        defaultData: { layers: [], nextPostId: 1, composted: 0 },
+        // confirmingId is per-viewer only (not synced) — it's just "which
+        // layer is showing its compost?/yes/no prompt on my screen right now"
+        defaultLocalData: { confirmingId: null },
+ 
+        view: ({ data, localData, setLocalData }) => {
+            // #numPosts / #numComposted live outside this element's own
+            // mount, so `view`'s return value can't reach them — updating
+            // them here as a side effect keeps them in sync with every
+            // change to `data`, same as everything the template renders
+            document.getElementById("numPosts").textContent = data.nextPostId - 1;
+            document.getElementById("numComposted").textContent = data.composted ?? 0;
+ 
+            return html`
+            ${data.layers.length === 0
+                ? html`<p class="empty">no compost yet — add the first layer.</p>`
+                : repeat(
+                    data.layers,
+                    (l) => l.id,
+                    (l) => l.composted
+                        ? html`
+                            <div class="dirtUnit composted" style=${styleMap({ background: TYPE_COLOR[l.type] ?? "brown" })}>
+                                ${l.text}
+                            </div>
+                        `
+                        : html`
+                        <div
+                            class="dirtUnit"
+                            style=${styleMap({ background: TYPE_COLOR[l.type] ?? "brown" })}
+                            @click=${() => setLocalData((d) => { d.confirmingId = l.id; })}
+                            @dblclick=${() => removeLayer(l.id)}
+                        >
+                            <span class="postId">#${l.postId}</span>
+                            @ <span class="dateTime">${formatDate(l.addedAt)} ${new Date(l.addedAt).toLocaleTimeString()}</span>
+                            user: <span class="userName">${l.user || "anonymous"}</span>
+                            <span class="compostType">${TYPE_VERB[l.type]}</span>
+                            <span class="dirtLayerContent">${l.text}</span>
+                            ${localData.confirmingId === l.id
+                                ? html`
+                                    <span class="confirmPrompt">
+                                        compost?
+                                        <button
+                                            @click=${(e) => {
+                                                e.stopPropagation();
+                                                removeLayer(l.id);
+                                                setLocalData((d) => { d.confirmingId = null; });
+                                            }}
+                                        >yes</button>
+                                        <button
+                                            @click=${(e) => {
+                                                e.stopPropagation();
+                                                setLocalData((d) => { d.confirmingId = null; });
+                                            }}
+                                        >no</button>
+                                    </span>
+                                `
+                                : ""}
+                        </div>
+                    `
+                )}
+        `;
         },
     });
 
-    const listOfBrownHues = ["saddlebrown", "sandybrown", "chocolate", "peru", "sienna"]
+    const form = document.getElementById("compostForm");
+    const submitBtn = document.getElementById("contentSubmission");
 
-    // reference editable elements
-    let submissionNumber = 0;
-    const userName = document.getElementById("userTyping");
-    const content = document.getElementById("contentTyping");
-    const submitButton = document.getElementById("contentSubmission");
+    // The button starts disabled (see HTML). Until playhtml.ready resolves,
+    // there's no bound element to write to — clicking early is exactly what
+    // produced the "no bound element with that id yet" drop.
+    playhtml.ready.then(() => {
+        submitBtn.disabled = false;
+    });
 
-    // add listener to button
-    submitButton.addEventListener("click", addStrata);
-
-    function addStrata() {
-        // update submission number
-        submissionNumber++;
-        // get name
-        const userNameToAdd = userName.value;
-        // get text
-        const contentToAdd = content.value;
-        // get current time data
-        const now = new Date();
-        const options = {year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'};
-        // test
-        console.log(new Intl.DateTimeFormat('en-UK', options).format(now));
-        console.log("layer#" + submissionNumber + " contains: " + contentToAdd + " by " + userNameToAdd);
-        // create new divs with classes
-        const newNumber = document.createElement("div");
-        newNumber.classList.add("number");
-        const newDateTime = document.createElement("div");
-        newDateTime.classList.add("dateTime");
-        const newUserName = document.createElement("div");
-        newUserName.classList.add("userName");
-        const newContent = document.createElement("div");
-        newContent.classList.add("dirtLayerContent");
-        // add text to each new div
-        newNumber.textContent = "#" + submissionNumber;
-        newDateTime.textContent = (new Intl.DateTimeFormat('en-UK', options).format(now));
-        newUserName.textContent = userNameToAdd;
-        newContent.textContent = contentToAdd;
-        // if no content
-        if (userName.value == "") {
-            userName.textContent = " ";
+    form.addEventListener("submit", (e) => {
+        // sound effect
+        if (soundStatus.textContent == "on") {
+            shift.play();
         }
-        if (content.value == "") {
-            content.textContent = " ";
-        }
-        // create div for them all to exist in
-        const strataDiv = document.createElement("div");
-        strataDiv.classList.add("dirtUnit");
-        // colour div
-        let randomHue = listOfBrownHues[Math.floor(Math.random() * listOfBrownHues.length)];
-        strataDiv.style.backgroundColor = randomHue;
-        // apend smaller divs to parent
-        strataDiv.appendChild(newNumber);
-        strataDiv.appendChild(newDateTime);
-        strataDiv.appendChild(newUserName);
-        strataDiv.appendChild(newContent);
-        // append parent to grandparent div
-        const belowGround = document.getElementById("belowGround");
-        belowGround.prepend(strataDiv);
+        e.preventDefault();
+        const formData = new FormData(form);
+        const user = formData.get("user");
+        const text = formData.get("compost");
+        // the new cycling widget (#contentType2) is plain divs/paragraphs,
+        // not a real form control, so FormData can't see it — read the
+        // current choice from the cycler's own tracked state instead
+        const type = currentTypeChoice;
 
-        // reset placeholders
-        userName.value = "";
-        content.value = "";
+        // if (!text) return;
 
-        // add global notification
+        compost.setData((d) => {
+            d.layers.unshift({
+                id: crypto.randomUUID(),
+                postId: d.nextPostId,
+                user,
+                text,
+                type,
+                addedAt: Date.now(),
+            });
+            d.nextPostId += 1;
+        });
         
+        form.reset();
+        // form.reset() clears every field including the name — restore it
+        // since the same person is likely to post again without retyping it
+        document.getElementById("userTyping").value = user;
+    });
+
+    // ===== WORM: shared, confined to #compost, wraps like an infinite canvas =====
+
+    const WORM_TRAIL_LENGTH = 20;
+    const WORM_SEG_LENGTH = 8;
+    const WORM_SYNC_MS = 80;      // how often this tab broadcasts its own head position
+    const WORM_STALE_MS = 5000;   // ignore + eventually prune worms nobody's heard from in a while
+    const WORM_COLOR = "hotpink";
+
+    // one id per browser tab, generated once on load
+    const myWormId = crypto.randomUUID();
+
+    // local cache of everyone's synced head position, refreshed by updateElement
+    // below whenever shared data changes (including remote edits). Drawing
+    // happens on a canvas, not the DOM, so this uses updateElement instead of view.
+    let latestWorms = {};
+
+    const worms = playhtml.register("worms", {
+        defaultData: { heads: {} },
+        updateElement: ({ data }) => {
+            latestWorms = data.heads;
+        },
+    });
+
+    // fast path: remove this tab's worm as soon as it leaves cleanly — but
+    // beforeunload doesn't fire on every exit (crashes, force-quits, some
+    // mobile app switches), so it's a nice-to-have, not the real fix below
+    window.addEventListener("beforeunload", () => {
+        worms.setData((d) => {
+            delete d.heads[myWormId];
+        });
+    });
+
+    // every worm's trailing segments, kept entirely client-side — each tab
+    // reconstructs everyone's trail locally from the synced head positions
+    const trails = new Map();
+
+    function getCompostRect() {
+        return document.getElementById("compost").getBoundingClientRect();
     }
+
+    // wraps a coordinate into [0, max) — this is what makes the canvas feel
+    // "infinite": crossing one edge re-enters from the opposite edge
+    function wrap(v, max) {
+        return ((v % max) + max) % max;
+    }
+
+    let p5Canvas;
+    let lastWormSync = 0;
+
+    function setup() {
+        const rect = getCompostRect();
+        p5Canvas = createCanvas(rect.width, rect.height);
+        p5Canvas.position(rect.left + window.scrollX, rect.top + window.scrollY);
+        p5Canvas.style("pointer-events", "none");
+        p5Canvas.style("z-index", "1000");
+        clear();
+        noStroke();
+        fill(WORM_COLOR);
+        rectMode(CENTER);
+        textAlign(CENTER, BOTTOM);
+        textSize(12);
+        textFont("DotGothic16");
+    }
+
+    function windowResized() {
+        const rect = getCompostRect();
+        resizeCanvas(rect.width, rect.height);
+        p5Canvas.position(rect.left + window.scrollX, rect.top + window.scrollY);
+    }
+
+    function draw() {
+        clear();
+
+        // #compost grows as layers are added — keep the canvas pinned to its
+        // current size/position every frame rather than only on resize
+        const rect = getCompostRect();
+        if (rect.width !== width || rect.height !== height) {
+            resizeCanvas(rect.width, rect.height);
+        }
+        p5Canvas.position(rect.left + window.scrollX, rect.top + window.scrollY);
+
+        // this tab's own head, wrapped to the canvas — note mouseX/mouseY stay
+        // relative to the canvas even when the real cursor is outside #compost,
+        // so the worm loops within belowground no matter where the mouse roams
+        const myHeadX = wrap(mouseX, width);
+        const myHeadY = wrap(mouseY, height);
+
+        if (millis() - lastWormSync > WORM_SYNC_MS) {
+            lastWormSync = millis();
+            // read the name field live rather than once — if someone types
+            // their name after their worm's already moving, it picks it up
+            // on the very next sync tick instead of needing a page reload
+            const myName = document.getElementById("userTyping").value.trim() || "anonymous";
+            worms.setData((d) => {
+                d.heads[myWormId] = { x: myHeadX, y: myHeadY, name: myName, updatedAt: Date.now() };
+            });
+        }
+
+        for (const [id, head] of Object.entries(latestWorms)) {
+            // a worm whose owner never sent beforeunload (crash, force-quit,
+            // etc.) stops getting fresh timestamps — skip drawing it once
+            // it's gone quiet instead of letting it sit frozen as a dot
+            if (Date.now() - (head.updatedAt ?? 0) > WORM_STALE_MS) continue;
+
+            if (!trails.has(id)) {
+                trails.set(id, {
+                    xs: new Array(WORM_TRAIL_LENGTH).fill(head.x),
+                    ys: new Array(WORM_TRAIL_LENGTH).fill(head.y),
+                });
+            }
+            const trail = trails.get(id);
+
+            drawSegment(trail, 0, head.x, head.y);
+            for (let i = 0; i < trail.xs.length - 1; i++) {
+                drawSegment(trail, i + 1, trail.xs[i], trail.ys[i]);
+            }
+
+            // name label above the head — switch fill for the text, then
+            // switch back so the next worm's rect segments stay WORM_COLOR
+            fill("yellow");
+            text(head.name || "anonymous", head.x, head.y - WORM_SEG_LENGTH - 4);
+            fill(WORM_COLOR);
+        }
+
+        // drop local trails for worms nobody's heard from in a while, or
+        // whose entry has already been pruned from shared data below
+        for (const id of trails.keys()) {
+            const head = latestWorms[id];
+            if (!head || Date.now() - (head.updatedAt ?? 0) > WORM_STALE_MS) {
+                trails.delete(id);
+            }
+        }
+    }
+
+    // plain axis-aligned squares, no rotation — gives the blocky "brick" look
+    function drawSegment(trail, i, xin, yin) {
+        let dx = xin - trail.xs[i];
+        let dy = yin - trail.ys[i];
+        let dist = Math.hypot(dx, dy) || 1;
+
+        trail.xs[i] = xin - (dx / dist) * WORM_SEG_LENGTH;
+        trail.ys[i] = yin - (dy / dist) * WORM_SEG_LENGTH;
+
+        rect(trail.xs[i], trail.ys[i], WORM_SEG_LENGTH, WORM_SEG_LENGTH);
+    }
+
+    // p5 in global mode looks for these on `window` — a module script's own
+    // function declarations aren't attached there automatically
+    window.setup = setup;
+    window.draw = draw;
+    window.windowResized = windowResized;
+
+    // best-effort cleanup so the shared "heads" map doesn't grow forever —
+    // any tab that's still open will prune entries nobody's updated recently
+    setInterval(() => {
+        worms.setData((d) => {
+            for (const id of Object.keys(d.heads)) {
+                if (Date.now() - (d.heads[id].updatedAt ?? 0) > WORM_STALE_MS) {
+                    delete d.heads[id];
+                }
+            }
+        });
+    }, 5000);
 
 </script>
 
 <style>
-    * {
+* {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
@@ -134,31 +573,76 @@
     /* ABOVE GROUND */
     #aboveGround {
         width: 100vw;
-        height: 50vh;
+        min-height: 50vh;
         background-color: blue;
-        /* border: red solid 2px; */
         text-align: center;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-direction: column;
-        border-bottom: 5px solid green;
+        border-bottom: 10px solid green;
+        padding: 20px 0;
+    }
+    #ceiling {
+        z-index: 2;
+        color: yellow;
+        font-size: 30px;
+        width: 100vw;
+        padding: 0 20px;
+        position: absolute;
+        top: 10px;
+        display: flex;
+        justify-content: space-between; 
+    }
+    .about {
+        width: 80vw;
+        display: flex;
+        flex-direction: column;
+        
+    }
+    #aboutSymbol {
+        text-align: left;
+    }
+    #aboutInfo {
+        max-width: 90vw;
+        text-align: left;
+        
+    }
+    mark {
+        color: brown;
+    }
+    #sound {
+        width: 10vw;
+        text-align: right;
+    }
+    .hidden {
+        display: none;
+    }
+    #clouds {
+        width: 100vw;
+        font-size: 100px;
+        position: absolute;
+        color: yellow;
+    }
+    marquee {
+        white-space: pre;
     }
     #logo {
         font-size: 50px;
         color: brown;
     }
-    #subtext {
+    .subtext {
         font-size: 20px;
         color: brown;
     }
     #notificationBox {
         min-height: 50px;
     }
-    #contentApplicationBox {
+    #compostForm {
         display: flex;
         font-size: 15px;
         gap: 10px;
+        z-index: 1;
     }
     #userTyping {
         color: yellow;
@@ -188,39 +672,106 @@
         opacity: 0.5;
         font-size: 15px;
     }
-    #contentSubmission {
+    #contentType {
+        background-color: green;
+        border: brown solid 5px;
+        color: yellow;
+    }
+    #contentType2 {
+        font-size: 14px;
+        display: flex;
         background-color: green;
         border: brown solid 5px;
         color: yellow;
         padding: 5px;
     }
+    #contentTypeOptions {
+        min-width: 50px; 
+    }
+    .contentTypeSymbol {
+        width: 30px;
+    }
+    #contentSubmission {
+        background-color: brown;
+        border: green solid 5px;
+        color: yellow;
+        padding: 5px;
+    }
 
     /* BELOW GROUND */
-    #belowGround {
+    #compost {
+        display: block;
         text-align: center;
         width: 100vw;
+        min-height: 30vh;
         background-color: brown;
         color: white;
+        padding: 20px;
+    }
+    .empty {
+        color: yellow;
+        opacity: 0.6;
     }
     .dirtUnit {
+        position: relative;
         display: flex;
         flex-direction: row;
+        align-items: center;
         gap: 10px;
         color: yellow;
+        padding: 6px 0;
+    }
+    .dirtUnit.composted {
+        cursor: default;
+        color: rgba(255, 255, 0, 0.4);
+        font-style: italic;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: clip;
+        background-color: blue;
     }
     .dirtUnit > * {
         text-align: left;
     }
-    .number{
+    .postId {
         width: 50px;
     }
     .dateTime {
         width: 200px;
     }
-    .userName{
+    .userName {
         width: 200px;
     }
-    .dirtLayerContent{
-        width: 800px;
+    .compostType {
+        width: 100px;
+    }
+    .dirtLayerContent {
+        flex: 1;
+    }
+    .confirmPrompt {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background-color: green;
+        padding: 4px 8px;
+        color: yellow;
+    }
+    .confirmPrompt button {
+        font-family: "DotGothic16", sans-serif;
+        background-color: brown;
+        border: green solid 2px;
+        color: yellow;
+        padding: 2px 8px;
+        cursor: pointer;
+    }
+    #belowBelowGround {
+        text-align: center;
+        background-color: brown;
+        color: yellow;
+        padding-bottom: 20px;
     }
 </style>
